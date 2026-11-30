@@ -1,0 +1,22 @@
+flowchart LR
+  U[Пользователи] -- Регистрация и авторизация --> AuthService((Auth))
+  AuthService -- Проверка пользователя и токенов --> UsersDB[(БД пользователей)]
+
+  TweetsService((Tweets)) <-- Написание твитов и просмотр ленты -- U
+  TweetsService -- Сохранение и чтение твитов --> TweetsDB[(БД твитов)]
+
+  NotificationsService((Notifications)) <-- Отправка уведомлений о новых сообщениях -- U
+  NotificationsService -- Подписка на события --> EventsQueue[(Очередь событий)]
+
+  MediaService((Media)) <-- Загрузка изображений и видео -- U
+  MediaService -- Хранение медиа файлов --> Storage[(Файловое хранилище)]
+
+  TrendsService((Trends)) <-- Анализ трендов и популярных тем -- U
+  TrendsService -- Чтение твитов и анализ данных --> AnalyticsEngine[(Аналитический движок)]
+
+  SearchService((Search)) <-- Поиск по ключевым словам и хэштегам -- U
+  SearchService -- Индексирование и поиск по данным --> IndexDB[(Индексная база данных)]
+
+  U -- Обмен данными между сервисами через API -->
+  APIGateway[(API Gateway)] -- Маршрутизация запросов -->
+  AuthService & TweetsService & NotificationsService & MediaService & TrendsService & SearchService

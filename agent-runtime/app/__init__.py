@@ -1,0 +1,1 @@
+"""MetaChat agent-runtime: тонкий исполнитель над deepagents + deepagents-gigachat."""

@@ -1,0 +1,127 @@
+# Прод-контур по §15: наружу только 443 (nginx); runtime/Postgres/Keycloak — внутренняя app-сеть.
+# Секреты — в .env (gitignored), не в образах. Запуск: docker compose up -d --build
+# Масштабирование runtime: docker compose up -d --scale agent-runtime=2
+
+name: metachat
+
+networks:
+  edge:
+  app:
+    internal: true
+
+volumes:
+  pgdata:
+  artifacts:
+  workspaces:
+  certs:
+
+services:
+  nginx:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.frontend
+      args:
+        # Issuer должен совпадать с KEYCLOAK_ISSUER_URI backend и публичным URL Keycloak (см. рекомендацию в отчёте).
+        VITE_OIDC_ISSUER: ${VITE_OIDC_ISSUER:-https://localhost/realms/metachat}
+        VITE_OIDC_CLIENT_ID: ${VITE_OIDC_CLIENT_ID:-metachat-spa}
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - certs:/etc/nginx/certs:ro
+    networks: [edge, app]
+    depends_on:
+      - backend
+      - keycloak
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: postgres
+      DB_NAME: metachat
+      DB_USER: metachat
+      DB_PASSWORD: ${DB_PASSWORD}
+      KEYCLOAK_ISSUER_URI: http://keycloak:8081/realms/metachat
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      RUNTIME_BASE_URL: http://agent-runtime:8000
+      GIGACHAT_STREAMS: ${GIGACHAT_STREAMS:-1}
+      GIGACHAT_CREDENTIALS: ${GIGACHAT_CREDENTIALS}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost}
+    volumes:
+      - artifacts:/data/artifacts
+      - workspaces:/data/workspaces
+    networks: [app]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    restart: unless-stopped
+
+  agent-runtime:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.runtime
+    environment:
+      STORAGE_BACKEND: postgres
+      POSTGRES_DSN: postgresql://metachat:${DB_PASSWORD}@postgres:5432/metachat?options=-csearch_path%3Dlanggraph
+      DATA_DIR: /data
+      JAVA_BASE_URL: http://backend:8080
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      GIGACHAT_CREDENTIALS: ${GIGACHAT_CREDENTIALS}
+      GIGACHAT_CA_BUNDLE_FILE: /certs/ca-bundle.pem
+      GIGACHAT__ACTIVE: ${GIGACHAT_PROFILE:-sber}
+      # cloud.ru (фаза 0): проброс nested-профиля в контейнер, иначе base_url пуст и первый чат падает.
+      GIGACHAT__CLOUDRU__BASE_URL: ${GIGACHAT__CLOUDRU__BASE_URL:-}
+      GIGACHAT__CLOUDRU__AUTH_URL: ${GIGACHAT__CLOUDRU__AUTH_URL:-}
+      GIGACHAT__CLOUDRU__SCOPE: ${GIGACHAT__CLOUDRU__SCOPE:-GIGACHAT_API_CORP}
+      GIGACHAT__CLOUDRU__CREDENTIALS_ENV: ${GIGACHAT__CLOUDRU__CREDENTIALS_ENV:-GIGACHAT_CREDENTIALS}
+    volumes:
+      - workspaces:/data/workspaces
+      - certs:/certs:ro
+    networks: [app]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: metachat
+      KC_DB_PASSWORD: ${DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HTTP_PORT: "8081"
+      KC_HOSTNAME_STRICT: "false"
+    volumes:
+      - ./keycloak/realm-metachat.json:/opt/keycloak/data/import/realm-metachat.json:ro
+    networks: [app]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: metachat
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: metachat
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/01-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks: [app]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U metachat -d metachat"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped

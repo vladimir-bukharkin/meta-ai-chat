@@ -1,0 +1,842 @@
+<style>
+  :root{
+    --ink:#1e2333; --muted:#5b6478; --bg:#f4f6fb; --card:#ffffff; --line:#e3e8f2;
+    --brand1:#4f46e5; --brand2:#7c3aed; --java:#f59e0b; --py:#3b82f6; --fe:#10b981;
+    --data:#8b5cf6; --edge:#64748b; --ext:#ef4444; --rose:#e11d48;
+    --radius:16px; --shadow:0 1px 2px rgba(30,35,51,.05),0 8px 24px rgba(30,35,51,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15.5px;line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  section{scroll-margin-top:84px;padding:34px 0 6px}
+  h2{font-size:26px;margin:0 0 6px;display:flex;align-items:center;gap:12px;letter-spacing:-.01em}
+  h2 .num{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;font-size:17px;font-weight:700;
+    box-shadow:0 4px 14px rgba(79,70,229,.35)}
+  h3{font-size:18px;margin:26px 0 10px}
+  p{margin:8px 0}
+  .lead{color:var(--muted);max-width:860px}
+  a{color:var(--brand1)}
+  code{font-family:Consolas,"Cascadia Code",Menlo,monospace;font-size:.9em;background:#eef1f8;border:1px solid var(--line);
+    border-radius:6px;padding:1px 6px}
+  pre{background:#111827;color:#e5e7eb;border-radius:14px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.55;
+    box-shadow:var(--shadow);margin:12px 0}
+  pre code{background:none;border:none;color:inherit;padding:0;font-size:inherit}
+  pre .c{color:#6b7280}
+  pre .k{color:#a5b4fc}
+
+  /* nav */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;gap:6px;height:58px;overflow-x:auto}
+  .nav .logo{font-weight:800;font-size:17px;margin-right:14px;white-space:nowrap;
+    background:linear-gradient(135deg,var(--brand1),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 11px;border-radius:9px;white-space:nowrap}
+  .nav a:hover{background:#eef1f8;color:var(--ink)}
+
+  /* hero */
+  .hero{background:linear-gradient(130deg,#312e81 0%,#4f46e5 45%,#7c3aed 80%,#a855f7 100%);color:#fff;
+    border-radius:0 0 28px 28px;padding:52px 0 44px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;background:
+    radial-gradient(600px 260px at 85% 10%,rgba(255,255,255,.16),transparent 60%),
+    radial-gradient(500px 240px at 10% 100%,rgba(255,255,255,.10),transparent 60%);pointer-events:none}
+  .hero .wrap{position:relative;z-index:1}
+  .hero h1{margin:0 0 8px;font-size:40px;letter-spacing:-.02em}
+  .hero .tag{font-size:18px;opacity:.92;max-width:760px;margin:0 0 22px}
+  .hero .stats{display:flex;flex-wrap:wrap;gap:10px}
+  .stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;
+    padding:9px 15px;font-size:13.5px;font-weight:600;backdrop-filter:blur(4px)}
+  .stat b{font-size:16px;display:block}
+
+  /* cards & grids */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+
+  /* chips */
+  .chip{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+  .chip.ok{background:#dcfce7;color:#15803d}
+  .chip.frame{background:#fef3c7;color:#b45309}
+  .chip.later{background:#e2e8f0;color:#475569}
+  .chip.dev{background:#dbeafe;color:#1d4ed8}
+  .chip.prod{background:#ede9fe;color:#6d28d9}
+  .ev{display:inline-block;font-family:Consolas,Menlo,monospace;font-size:12px;font-weight:700;padding:2px 9px;border-radius:7px}
+  .ev.token{background:#dbeafe;color:#1d4ed8}.ev.widget{background:#ede9fe;color:#6d28d9}
+  .ev.usage{background:#fef3c7;color:#b45309}.ev.done{background:#dcfce7;color:#15803d}
+  .ev.error{background:#fee2e2;color:#b91c1c}.ev.queued{background:#e2e8f0;color:#475569}
+  .ev.tool{background:#f1f5f9;color:#334155}.ev.artifact{background:#ccfbf1;color:#0f766e}
+
+  /* tables */
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);margin:14px 0}
+  table{border-collapse:collapse;width:100%;font-size:13.8px;min-width:560px}
+  thead th{position:sticky;top:0;background:linear-gradient(135deg,#eef2ff,#f5f3ff);color:#3730a3;text-align:left;
+    font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:11px 14px;border-bottom:2px solid #ddd6fe}
+  tbody td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:nth-child(even){background:#f8fafc}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#eef2ff}
+  td code{white-space:nowrap}
+
+  /* figures */
+  .figure{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:18px;margin:18px 0;cursor:zoom-in;transition:box-shadow .2s}
+  .figure:hover{box-shadow:0 4px 10px rgba(30,35,51,.08),0 16px 40px rgba(79,70,229,.14)}
+  .figure svg{width:100%;height:auto;display:block}
+  .figcap{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+    font-size:13px;color:var(--muted)}
+  .figcap b{color:var(--brand1);font-size:12px;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+  .figcap .hint{margin-left:auto;font-size:11.5px;opacity:.75;white-space:nowrap}
+  #zoomOverlay{position:fixed;inset:0;z-index:200;background:rgba(15,18,34,.82);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:24px}
+  #zoomOverlay.open{display:flex}
+  #zoomOverlay svg{width:min(96vw,1500px);height:auto;max-height:92vh;background:#fff;border-radius:18px;padding:18px;
+    box-shadow:0 30px 80px rgba(0,0,0,.5)}
+
+  /* svg node text */
+  svg text{font-family:"Segoe UI",system-ui,sans-serif}
+  .nt{font-size:14.5px;font-weight:700;fill:#1e2333}
+  .ns{font-size:11.8px;fill:#5b6478}
+  .el{font-size:11.5px;fill:#475569;font-weight:600}
+  .elw{font-size:11.5px;fill:#6d28d9;font-weight:600}
+
+  /* journey */
+  .lane{border-top:5px solid var(--brand1)}
+  .lane.admin{border-top-color:var(--rose)}
+  .lane h3{margin-top:4px;display:flex;align-items:center;gap:10px}
+  .role{font-size:11.5px;font-weight:800;padding:3px 11px;border-radius:999px;background:#eef2ff;color:#4338ca}
+  .role.adm{background:#ffe4e6;color:#be123c}
+  .steps{list-style:none;margin:12px 0 0;padding:0;counter-reset:st}
+  .steps li{counter-increment:st;position:relative;padding:0 0 16px 46px}
+  .steps li::before{content:counter(st);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:10px;
+    background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;font-weight:700;font-size:14px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(79,70,229,.3)}
+  .lane.admin .steps li::before{background:linear-gradient(135deg,#e11d48,#f43f5e);box-shadow:0 3px 8px rgba(225,29,72,.3)}
+  .steps li::after{content:"";position:absolute;left:14px;top:34px;bottom:2px;width:2px;background:var(--line)}
+  .steps li:last-child::after{display:none}
+  .steps b{display:block;font-size:14.5px}
+  .steps span{font-size:13.3px;color:var(--muted)}
+
+  /* launch steps */
+  .lstep{display:flex;gap:16px;margin:18px 0}
+  .lstep .n{flex:0 0 auto;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#4f46e5);
+    color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(14,165,233,.35)}
+  .lstep .b{flex:1;min-width:0}
+  .lstep .b>b{font-size:16px}
+
+  /* misc */
+  .note{border-left:4px solid var(--java);background:#fffbeb;border-radius:0 12px 12px 0;padding:12px 16px;font-size:13.8px;margin:14px 0}
+  .note.blue{border-left-color:var(--py);background:#eff6ff}
+  .note.violet{border-left-color:var(--brand2);background:#f5f3ff}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+  .flow .f{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 13px;font-size:12.8px;font-weight:600;
+    box-shadow:0 1px 3px rgba(30,35,51,.06)}
+  .flow .a{color:var(--brand1);font-weight:800}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13.8px;margin:10px 0}
+  .kv b{white-space:nowrap}
+  ul.tight{margin:8px 0;padding-left:22px}
+  ul.tight li{margin:5px 0}
+  .comp h3{margin:0 0 4px;display:flex;align-items:center;gap:9px}
+  .dot{width:11px;height:11px;border-radius:4px;display:inline-block}
+  .comp .path{font-size:12px;color:var(--muted);font-family:Consolas,Menlo,monospace;margin-bottom:10px}
+  .comp ul{margin:6px 0 0;padding-left:19px;font-size:13.3px;color:#374151}
+  .comp li{margin:4px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0;box-shadow:var(--shadow)}
+  summary{cursor:pointer;font-weight:700;font-size:14.5px}
+  footer{margin-top:44px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  @media (max-width:720px){.hero h1{font-size:30px}h2{font-size:21px}.lstep{gap:10px}}
+</style>
+
+<nav class="nav"><div class="wrap">
+  <span class="logo">MetaChat</span>
+  <a href="#product">Продукт</a>
+  <a href="#journey">Клиентские пути</a>
+  <a href="#arch">Архитектура</a>
+  <a href="#design">Технический дизайн</a>
+  <a href="#launch">Запуск в корпорации</a>
+  <a href="#components">Компоненты</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <h1>MetaChat — инструкция пользователя</h1>
+  <p class="tag">Корпоративный ИИ-чат для ИТ-архитекторов: диалоги с агентом на GigaChat, типизированные виджеты, артефакты, квоты и долговременная память. Документ отражает фактически реализованный MVP.</p>
+  <div class="stats">
+    <div class="stat"><b>~100</b>архитекторов</div>
+    <div class="stat"><b>8</b>модулей Java-монолита</div>
+    <div class="stat"><b>7</b>типов виджетов</div>
+    <div class="stat"><b>2</b>роли: architect / admin</div>
+    <div class="stat"><b>v1.0.0</b>контракт Java ↔ Python ↔ SPA</div>
+    <div class="stat"><b>30.11.2026</b>MVP проверен живым E2E</div>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<!-- ===================== 1. ПРОДУКТ ===================== -->
+<section id="product">
+  <h2><span class="num">1</span>Продукт</h2>
+  <p class="lead"><b>MetaChat</b> — внутренний ИИ-чат, в котором ИТ-архитекторы ведут диалоги по архитектуре: вопросы, проектирование, сравнение технологий, генерация схем с отрисовкой прямо в UI. «Мозг» агента — Python-библиотека <code>deepagents</code> с плагином <code>deepagents-gigachat</code> (промпты, инструменты и middleware, заточенные под GigaChat-2-Max). Вся бизнес-логика — в Java-монолите; Python — тонкий исполнитель без бизнес-данных.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Функция</th><th>Что реализовано</th><th>Статус</th></tr></thead>
+    <tbody>
+      <tr><td>F1</td><td>Диалоги по архитектуре</td><td>Агент GigaChat-2-Max, SSE-стриминг токенов, очередь на слоты модели</td><td><span class="chip ok">Реализовано</span></td></tr>
+      <tr><td>F2</td><td>Типизированные виджеты</td><td>Java ContentRouter размечает ответ; SPA рендерит Mermaid / Vega-Lite / таблицы / код / карточки после стрима</td><td><span class="chip ok">Реализовано</span></td></tr>
+      <tr><td>F3</td><td>Артефакты</td><td>Файлы агента (ADR, спецификации) скачиваются из workspace через Java</td><td><span class="chip ok">Реализовано</span></td></tr>
+      <tr><td>F4</td><td>История и сессии</td><td>Список диалогов, возобновление, удаление с очисткой checkpoints и workspace</td><td><span class="chip ok">Реализовано</span></td></tr>
+      <tr><td>F5</td><td>Фильтр темы</td><td>Java TopicClassifier (GigaChat Lite) в prod; офф-топик отсекается до вызова Max</td><td><span class="chip ok">Реализовано</span></td></tr>
+      <tr><td>F6</td><td>Квоты и прозрачность</td><td>Дневные/месячные лимиты токенов, счётчик с прогресс-баром в UI, бюджет хода</td><td><span class="chip ok">Реализовано</span></td></tr>
+      <tr><td>F7</td><td>Долговременная память</td><td>Память архитектора (namespace = user) сохраняется между диалогами</td><td><span class="chip ok">Реализовано</span></td></tr>
+      <tr><td>F8</td><td>MCP-каркас</td><td>Реестр MCP-серверов в админке + ToolGateway (JSON-RPC over HTTP, read-only allowlist)</td><td><span class="chip frame">Каркас</span></td></tr>
+      <tr><td>—</td><td>HITL, субагенты, ИИ-классификатор ответов</td><td>Кнопка/эндпоинт «структурировать» делает детерминированную типизацию последнего ответа</td><td><span class="chip later">После MVP</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">Осознанно вне MVP: shell-инструмент агента (<code>execute</code> отключён ради безопасности), конкретные MCP-источники (Confluence/Git/CMDB), multi-tenant, мобильные клиенты, выделение модулей в микросервисы (архитектура к этому готова).</div>
+</section>
+
+<!-- ===================== 2. КЛИЕНТСКИЕ ПУТИ ===================== -->
+<section id="journey">
+  <h2><span class="num">2</span>Клиентские пути</h2>
+  <p class="lead">Два сценария — по ролям. Всё описанное ниже работает в текущем UI (<code>ChatPage</code>, <code>AdminPage</code>).</p>
+  <div class="grid g2">
+    <div class="card lane">
+      <h3><span class="role">architect</span>Путь архитектора</h3>
+      <ol class="steps">
+        <li><b>Вход</b><span>Prod: «Войти через Keycloak» (OIDC Authorization Code + PKCE). Dev-контур: кнопки «Войти как архитектор / админ» (mock-auth).</span></li>
+        <li><b>Новый диалог</b><span>«+ Новый диалог» в сайдбаре. UUID диалога = thread_id агента; состояние начинается с нуля, но память архитектора сохраняется.</span></li>
+        <li><b>Вопрос</b><span>Enter — отправить, Shift+Enter — перенос строки. Во время генерации поле заблокировано («Генерация…»).</span></li>
+        <li><b>Ожидание и стрим</b><span>Если слоты GigaChat заняты — «В очереди к GigaChat: позиция N». Далее токены ответа, чипы инструментов 🔧 (write_file и др.) с ✓/✗.</span></li>
+        <li><b>Типизированный результат</b><span>Во время стрима — сырой текст (так задумано). После завершения хода fenced-блоки заменяются виджетами: диаграммы Mermaid, графики Vega-Lite, таблицы, карточки, код.</span></li>
+        <li><b>Артефакты</b><span>Созданные агентом файлы — кнопки «📄 путь (размер)» под сообщениями, скачивание в один клик.</span></li>
+        <li><b>Квоты</b><span>Сайдбар: «Токены сегодня X / 200 000» с прогресс-баром и месячный счётчик. Обновляется после каждого вызова модели.</span></li>
+        <li><b>История</b><span>Переключение между диалогами, виджеты восстанавливаются из истории. «×» — удаление: продуктовая история + checkpoints + workspace агента.</span></li>
+      </ol>
+      <div class="note blue" style="margin-bottom:0">Ошибки, которые видит пользователь: вежливый отказ <span class="ev error">OFF_TOPIC</span> («Я помогаю только с вопросами ИТ-архитектуры»), <span class="ev error">QUOTA_EXCEEDED</span>, <span class="ev error">RATE_LIMITED</span> (лимит одновременных ходов), <span class="ev error">UPSTREAM</span>.</div>
+    </div>
+    <div class="card lane admin">
+      <h3><span class="role adm">admin</span>Путь администратора</h3>
+      <ol class="steps">
+        <li><b>Вкладка «Админ»</b><span>Появляется в шапке только у роли <code>admin</code>; все эндпоинты <code>/api/admin/*</code> защищены ролью.</span></li>
+        <li><b>MCP-реестр (F8)</b><span>Регистрация источников: имя, транспорт (http/sse), URL, read-only allowlist инструментов (например <code>jira_search,jira_get_issue</code>). Удаление — из таблицы.</span></li>
+        <li><b>Скиллы</b><span>Загрузка скиллов (SKILL.md: инструкции «как делать ADR / C4 / сравнение технологий»); Java материализует их в workspace диалога на каждый ход.</span></li>
+        <li><b>Квоты</b><span>Просмотр и изменение лимитов пользователей: дневные/месячные токены, одновременные ходы.</span></li>
+        <li><b>Аудит</b><span>Журнал последних 50 событий: действия пользователей и вызовы инструментов (события ToolCalled, MessageAppended, DialogCompleted, ArtifactCreated).</span></li>
+      </ol>
+      <div class="note violet" style="margin-bottom:0">Диагностика моделей: <code>GET /api/models</code> проксирует список моделей, доступных по ключу GigaChat (удобно при 401).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. АРХИТЕКТУРА ===================== -->
+<section id="arch">
+  <h2><span class="num">3</span>Архитектура решения</h2>
+  <p class="lead">Ключевое решение — <b>модульный монолит Java + Python agent-runtime</b>. Polyglot вынужден: <code>deepagents-gigachat</code> существует только на Python. Границы доменных модулей = границы будущих микросервисов; runtime не владеет бизнес-данными и уже является первым выделенным сервисом.</p>
+
+  <div class="figure" title="Нажмите, чтобы увеличить">
+    <svg viewBox="0 0 1100 640" role="img" aria-label="Схема развёртывания prod-контура">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+        </marker>
+        <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1e2333" flood-opacity="0.10"/>
+        </filter>
+      </defs>
+
+      <!-- internal network -->
+      <rect x="280" y="230" width="560" height="370" rx="18" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5" stroke-dasharray="7 5"/>
+      <text x="300" y="256" class="el" fill="#4338ca">app-сеть · internal: true (наружу не публикуется)</text>
+
+      <!-- edges -->
+      <path d="M220,108 H328" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+      <text x="274" y="98" class="el" text-anchor="middle">HTTPS 443</text>
+      <path d="M400,168 V278" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+      <text x="408" y="222" class="el">/api/* · SSE без буферизации</text>
+      <path d="M520,168 V205 H705 V278" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+      <text x="612" y="198" class="el" text-anchor="middle">/auth/ · OIDC</text>
+      <path d="M400,390 V448" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+      <text x="392" y="424" class="el" text-anchor="end">SSE /internal/chat</text>
+      <path d="M505,450 V392" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+      <text x="513" y="424" class="elw">ToolGateway /internal/tools/*</text>
+      <path d="M550,330 H575 V480 H598" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+      <text x="562" y="322" class="el">SQL</text>
+      <path d="M550,505 H598" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+      <text x="574" y="497" class="el" text-anchor="middle">checkpoints · store</text>
+      <path d="M705,376 V428" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+      <text x="712" y="406" class="el">БД keycloak</text>
+      <path d="M435,560 V608 H985 V562" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+      <text x="760" y="600" class="el" text-anchor="middle">HTTPS · CA Минцифры</text>
+      <text x="830" y="120" class="el" fill="#b91c1c">⛔ /internal/ — deny all</text>
+
+      <!-- nodes -->
+      <g filter="url(#sh)">
+        <rect x="30" y="60" width="190" height="96" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="30" y="60" width="6" height="96" rx="3" fill="#64748b"/>
+        <text x="52" y="88" class="nt">👤 Архитекторы</text>
+        <text x="52" y="110" class="ns">~100 · браузер</text>
+        <text x="52" y="128" class="ns">роли architect / admin</text>
+      </g>
+      <g filter="url(#sh)">
+        <rect x="330" y="48" width="240" height="120" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="330" y="48" width="6" height="120" rx="3" fill="#0ea5e9"/>
+        <text x="352" y="76" class="nt">nginx + SPA</text>
+        <text x="352" y="98" class="ns">единственная точка входа</text>
+        <text x="352" y="116" class="ns">443 TLS · 80 → 301</text>
+        <text x="352" y="134" class="ns">React dist · /api · /auth</text>
+      </g>
+      <g filter="url(#sh)">
+        <rect x="320" y="280" width="230" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="320" y="280" width="6" height="110" rx="3" fill="#f59e0b"/>
+        <text x="342" y="308" class="nt">Java монолит</text>
+        <text x="342" y="330" class="ns">Spring Boot 4 · :8080</text>
+        <text x="342" y="348" class="ns">/api/* · ToolGateway</text>
+        <text x="342" y="366" class="ns">Flyway · Modulith · квоты</text>
+      </g>
+      <g filter="url(#sh)">
+        <rect x="600" y="280" width="210" height="96" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="600" y="280" width="6" height="96" rx="3" fill="#e11d48"/>
+        <text x="622" y="308" class="nt">Keycloak 26.4</text>
+        <text x="622" y="330" class="ns">realm metachat · :8081</text>
+        <text x="622" y="348" class="ns">OIDC · JWKS</text>
+      </g>
+      <g filter="url(#sh)">
+        <rect x="320" y="450" width="230" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="320" y="450" width="6" height="110" rx="3" fill="#3b82f6"/>
+        <text x="342" y="478" class="nt">agent-runtime</text>
+        <text x="342" y="500" class="ns">FastAPI + deepagents · :8000</text>
+        <text x="342" y="518" class="ns">workspace · checkpointer</text>
+        <text x="342" y="536" class="ns">TokenBudgetMiddleware</text>
+      </g>
+      <g filter="url(#sh)">
+        <rect x="600" y="430" width="210" height="140" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="600" y="430" width="6" height="140" rx="3" fill="#8b5cf6"/>
+        <text x="622" y="458" class="nt">PostgreSQL 16</text>
+        <text x="622" y="480" class="ns">identity · dialog · quota</text>
+        <text x="622" y="498" class="ns">artifact · audit · harnessx</text>
+        <text x="622" y="516" class="ns">langgraph (runtime)</text>
+        <text x="622" y="534" class="ns">отдельная БД keycloak</text>
+      </g>
+      <g filter="url(#sh)">
+        <rect x="900" y="450" width="170" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="900" y="450" width="6" height="110" rx="3" fill="#ef4444"/>
+        <text x="922" y="478" class="nt">GigaChat API</text>
+        <text x="922" y="500" class="ns">Сбер / cloud.ru</text>
+        <text x="922" y="518" class="ns">адаптер endpoint</text>
+      </g>
+      <g filter="url(#sh)">
+        <rect x="30" y="470" width="220" height="130" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="30" y="470" width="6" height="130" rx="3" fill="#94a3b8"/>
+        <text x="52" y="498" class="nt">Volumes</text>
+        <text x="52" y="520" class="ns">pgdata — данные БД</text>
+        <text x="52" y="538" class="ns">artifacts — файлы агента</text>
+        <text x="52" y="556" class="ns">workspaces — каталоги диалогов</text>
+        <text x="52" y="574" class="ns">certs — TLS + CA Минцифры</text>
+      </g>
+    </svg>
+    <div class="figcap"><b>Рис. 1</b>Prod-контур (Docker Compose): наружу только 443/80 через nginx; backend, runtime, Keycloak и Postgres — во внутренней app-сети.<span class="hint">клик — увеличить</span></div>
+  </div>
+
+  <div class="figure" title="Нажмите, чтобы увеличить">
+    <svg viewBox="0 0 1100 620" role="img" aria-label="Модульная структура Java-монолита">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+        </marker>
+        <marker id="arrV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/>
+        </marker>
+        <filter id="sh2" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1e2333" flood-opacity="0.10"/>
+        </filter>
+      </defs>
+
+      <!-- sync edges -->
+      <path d="M300,96 V130 H135 V168" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr2)"/>
+      <path d="M365,96 V168" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr2)"/>
+      <path d="M610,96 V168" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr2)"/>
+      <path d="M800,96 V130 H870 V168" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr2)"/>
+      <path d="M270,225 H232" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr2)"/>
+      <path d="M720,225 H758" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr2)"/>
+      <text x="739" y="214" class="el" text-anchor="middle" font-size="10.5">ContentRouter · Skills</text>
+      <path d="M560,280 V340 H515 V398" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#arr2)"/>
+      <text x="522" y="332" class="el">Artifacts.store</text>
+
+      <!-- event edges -->
+      <path d="M530,280 V360 H245 V398" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrV)"/>
+      <text x="300" y="352" class="elw">TokensConsumed</text>
+      <path d="M660,280 V350 H760 V398" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrV)"/>
+      <text x="688" y="342" class="elw">ToolCalled</text>
+      <path d="M330,280 V308 H585 V282" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrV)"/>
+      <text x="398" y="300" class="elw">DialogDeleted → очистка runtime</text>
+      <path d="M400,280 V380 H720 V398" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrV)"/>
+      <text x="452" y="372" class="elw">MessageAppended · DialogCompleted</text>
+      <path d="M610,455 H688" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrV)"/>
+      <text x="649" y="446" class="elw" text-anchor="middle" font-size="10.5">ArtifactCreated</text>
+
+      <!-- nodes -->
+      <g filter="url(#sh2)">
+        <rect x="250" y="20" width="600" height="76" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="250" y="20" width="6" height="76" rx="3" fill="#64748b"/>
+        <text x="274" y="48" class="nt">web — composition-слой (REST + SSE)</text>
+        <text x="274" y="72" class="ns">ChatController · DialogController · ArtifactController · AdminController · MeController · ModelsController</text>
+      </g>
+      <g filter="url(#sh2)">
+        <rect x="40" y="170" width="190" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="40" y="170" width="6" height="110" rx="3" fill="#e11d48"/>
+        <text x="62" y="198" class="nt">identity</text>
+        <text x="62" y="220" class="ns">Users · роли</text>
+        <text x="62" y="238" class="ns">JWT / mock-auth</text>
+        <text x="62" y="256" class="ns">RateLimit · ServiceToken</text>
+      </g>
+      <g filter="url(#sh2)">
+        <rect x="270" y="170" width="190" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="270" y="170" width="6" height="110" rx="3" fill="#10b981"/>
+        <text x="292" y="198" class="nt">dialog</text>
+        <text x="292" y="220" class="ns">Dialogs · Messages</text>
+        <text x="292" y="238" class="ns">история · владение (IDOR)</text>
+        <text x="292" y="256" class="ns">meta.widgets</text>
+      </g>
+      <g filter="url(#sh2)">
+        <rect x="500" y="170" width="220" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="500" y="170" width="6" height="110" rx="3" fill="#f59e0b"/>
+        <text x="522" y="198" class="nt">agentgateway</text>
+        <text x="522" y="220" class="ns">AgentRuns · SSE-прокси</text>
+        <text x="522" y="238" class="ns">GigaChatQueue (семафоры)</text>
+        <text x="522" y="256" class="ns">RuntimeClient</text>
+      </g>
+      <g filter="url(#sh2)">
+        <rect x="760" y="170" width="220" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="760" y="170" width="6" height="110" rx="3" fill="#7c3aed"/>
+        <text x="782" y="198" class="nt">harnessx</text>
+        <text x="782" y="220" class="ns">ContentRouter · TopicFilter</text>
+        <text x="782" y="238" class="ns">McpHost · ToolGateway</text>
+        <text x="782" y="256" class="ns">SkillRegistry</text>
+      </g>
+      <g filter="url(#sh2)">
+        <rect x="150" y="400" width="190" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="150" y="400" width="6" height="110" rx="3" fill="#0ea5e9"/>
+        <text x="172" y="428" class="nt">quota</text>
+        <text x="172" y="450" class="ns">TokenBudgets</text>
+        <text x="172" y="468" class="ns">usage-агрегация</text>
+        <text x="172" y="486" class="ns">дневные / месячные лимиты</text>
+      </g>
+      <g filter="url(#sh2)">
+        <rect x="420" y="400" width="190" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="420" y="400" width="6" height="110" rx="3" fill="#14b8a6"/>
+        <text x="442" y="428" class="nt">artifact</text>
+        <text x="442" y="450" class="ns">Artifacts</text>
+        <text x="442" y="468" class="ns">файлы workspace</text>
+        <text x="442" y="486" class="ns">mime-контроль</text>
+      </g>
+      <g filter="url(#sh2)">
+        <rect x="690" y="400" width="190" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="690" y="400" width="6" height="110" rx="3" fill="#64748b"/>
+        <text x="712" y="428" class="nt">audit</text>
+        <text x="712" y="450" class="ns">AuditTrail</text>
+        <text x="712" y="468" class="ns">журнал действий</text>
+        <text x="712" y="486" class="ns">и вызовов инструментов</text>
+      </g>
+      <g filter="url(#sh2)">
+        <rect x="40" y="400" width="90" height="110" rx="14" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="40" y="400" width="6" height="110" rx="3" fill="#94a3b8"/>
+        <text x="58" y="428" class="nt" font-size="13">shared</text>
+        <text x="58" y="450" class="ns">UserId</text>
+        <text x="58" y="468" class="ns">DialogId</text>
+      </g>
+
+      <!-- legend -->
+      <path d="M40,560 H90" stroke="#475569" stroke-width="1.8" marker-end="url(#arr2)"/>
+      <text x="100" y="564" class="el">синхронный вызов публичного api</text>
+      <path d="M360,560 H410" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrV)"/>
+      <text x="420" y="564" class="elw">доменное событие · outbox · AFTER_COMMIT</text>
+      <text x="40" y="596" class="ns" font-size="12.5">Границы проверяет ApplicationModules.verify() в CI · schema-per-module · ссылки только по ID · DTO сериализуемы — модули готовы к выносу в сервисы</text>
+    </svg>
+    <div class="figcap"><b>Рис. 2</b>Java-монолит <code>com.metachat</code>: доступ к модулю — только через его <code>api</code>; побочные эффекты — через события (quota и audit — потребители).<span class="hint">клик — увеличить</span></div>
+  </div>
+
+  <div class="figure" title="Нажмите, чтобы увеличить">
+    <svg viewBox="0 0 1100 770" role="img" aria-label="Сквозной сценарий хода агента">
+      <defs>
+        <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+        </marker>
+        <marker id="arr3v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/>
+        </marker>
+        <filter id="sh3" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1e2333" flood-opacity="0.10"/>
+        </filter>
+      </defs>
+
+      <!-- lifelines -->
+      <g stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 5">
+        <line x1="110" y1="72" x2="110" y2="750"/>
+        <line x1="390" y1="72" x2="390" y2="750"/>
+        <line x1="700" y1="72" x2="700" y2="750"/>
+        <line x1="980" y1="72" x2="980" y2="750"/>
+      </g>
+
+      <!-- headers -->
+      <g filter="url(#sh3)">
+        <rect x="20" y="16" width="180" height="56" rx="13" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="20" y="16" width="6" height="56" rx="3" fill="#10b981"/>
+        <text x="42" y="40" class="nt">SPA React</text><text x="42" y="60" class="ns">браузер архитектора</text>
+        <rect x="300" y="16" width="180" height="56" rx="13" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="300" y="16" width="6" height="56" rx="3" fill="#f59e0b"/>
+        <text x="322" y="40" class="nt">Java монолит</text><text x="322" y="60" class="ns">бизнес-логика · SSE</text>
+        <rect x="610" y="16" width="180" height="56" rx="13" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="610" y="16" width="6" height="56" rx="3" fill="#3b82f6"/>
+        <text x="632" y="40" class="nt">agent-runtime</text><text x="632" y="60" class="ns">deepagents + harness</text>
+        <rect x="890" y="16" width="180" height="56" rx="13" fill="#fff" stroke="#e3e8f2"/>
+        <rect x="890" y="16" width="6" height="56" rx="3" fill="#ef4444"/>
+        <text x="912" y="40" class="nt">GigaChat</text><text x="912" y="60" class="ns">GigaChat-2-Max</text>
+      </g>
+
+      <!-- messages -->
+      <path d="M110,112 H388" stroke="#475569" stroke-width="1.7" marker-end="url(#arr3)"/>
+      <text x="250" y="104" class="el" text-anchor="middle">POST /api/chat {dialogId, message} · JWT</text>
+
+      <rect x="20" y="130" width="250" height="74" rx="11" fill="#fef2f2" stroke="#fca5a5"/>
+      <text x="34" y="152" class="el" fill="#b91c1c">До вызова Max:</text>
+      <text x="34" y="170" class="ns">OFF_TOPIC · QUOTA_EXCEEDED</text>
+      <text x="34" y="188" class="ns">RATE_LIMITED → error, стрим закрыт</text>
+
+      <rect x="295" y="130" width="290" height="74" rx="11" fill="#fff7ed" stroke="#fdba74"/>
+      <text x="309" y="152" class="ns">владение (IDOR) · запись сообщения</text>
+      <text x="309" y="170" class="ns">квота → фильтр темы (prod: GigaChat Lite)</text>
+      <text x="309" y="188" class="ns">семафоры: 1 ход на диалог · лимиты юзера</text>
+
+      <path d="M390,228 H112" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr3v)"/>
+      <text x="250" y="220" class="elw" text-anchor="middle">event: queued {position}</text>
+
+      <path d="M390,262 H698" stroke="#475569" stroke-width="1.7" marker-end="url(#arr3)"/>
+      <text x="545" y="254" class="el" text-anchor="middle">POST /internal/chat · X-Service-Token · budget_tokens</text>
+
+      <rect x="600" y="280" width="290" height="64" rx="11" fill="#eff6ff" stroke="#93c5fd"/>
+      <text x="614" y="302" class="ns">deepagents + harness: память · скиллы · workspace</text>
+      <text x="614" y="320" class="ns">TokenBudgetMiddleware · выбор модели на ход</text>
+
+      <path d="M700,372 H978" stroke="#475569" stroke-width="1.7" marker-end="url(#arr3)"/>
+      <text x="840" y="364" class="el" text-anchor="middle">ход агента · stream</text>
+      <path d="M980,402 H702" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr3v)"/>
+      <text x="840" y="394" class="elw" text-anchor="middle">токены + usage</text>
+
+      <path d="M700,436 H392" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr3v)"/>
+      <text x="545" y="428" class="elw" text-anchor="middle">SSE: token · tool_call/result · usage · artifact</text>
+      <path d="M390,468 H112" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr3v)"/>
+      <text x="250" y="460" class="elw" text-anchor="middle">стрим в SPA: token · widget · usage</text>
+
+      <path d="M700,502 H392" stroke="#475569" stroke-width="1.7" marker-end="url(#arr3)"/>
+      <text x="545" y="494" class="el" text-anchor="middle">ToolGateway: POST /internal/tools/{name}</text>
+      <path d="M390,532 H698" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr3v)"/>
+      <text x="545" y="524" class="elw" text-anchor="middle">ok · content (read-only allowlist)</text>
+
+      <rect x="295" y="550" width="290" height="64" rx="11" fill="#f5f3ff" stroke="#c4b5fd"/>
+      <text x="309" y="572" class="ns">ContentRouter: fenced-блоки → widget (≤64 КБ)</text>
+      <text x="309" y="590" class="ns">usage → TokensConsumed · артефакты из workspace</text>
+
+      <path d="M700,642 H392" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr3v)"/>
+      <text x="545" y="634" class="elw" text-anchor="middle">done {stop_reason}</text>
+
+      <rect x="295" y="658" width="290" height="40" rx="11" fill="#f8fafc" stroke="#e2e8f0"/>
+      <text x="309" y="683" class="ns">ответ + meta.widgets → история · аудит</text>
+
+      <path d="M390,724 H112" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr3v)"/>
+      <text x="250" y="716" class="elw" text-anchor="middle">done → SPA рендерит виджеты</text>
+    </svg>
+    <div class="figcap"><b>Рис. 3</b>Сквозной ход агента: проверки и типизация — в Java, исполнение — в runtime; heartbeat каждые 15 с против idle-таймаутов прокси.<span class="hint">клик — увеличить</span></div>
+  </div>
+</section>
+
+<!-- ===================== 4. ТЕХНИЧЕСКИЙ ДИЗАЙН ===================== -->
+<section id="design">
+  <h2><span class="num">4</span>Технический дизайн</h2>
+
+  <h3>4.1 Стек</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Слой</th><th>Технологии</th><th>Ответственность</th></tr></thead>
+    <tbody>
+      <tr><td><b>Frontend</b></td><td>React 19, Vite 7, TypeScript, mermaid.js, vega-embed, oidc-client-ts</td><td>UI чата, стриминг, рендеринг виджетов после <span class="ev done">done</span>, артефакты, админка</td></tr>
+      <tr><td><b>Backend</b></td><td>Java 21, Spring Boot 4.2, Spring Modulith 2.2, Spring Security 7, Lombok, Maven, виртуальные потоки</td><td>Вся бизнес-логика: диалоги, квоты, очередь, типизация, артефакты, аудит, MCP-хост</td></tr>
+      <tr><td><b>Agent-runtime</b></td><td>Python 3.12+, FastAPI, deepagents 0.6.10 + deepagents-gigachat 0.0.4, uv</td><td>Исполнение агента: сессии (checkpointer), workspace, память, бюджет хода, ToolProxy</td></tr>
+      <tr><td><b>Данные</b></td><td>PostgreSQL 16 (prod) / H2 в PostgreSQL-режиме (dev); SQLite для runtime в dev</td><td>schema-per-module + langgraph + отдельная БД keycloak</td></tr>
+      <tr><td><b>Инфраструктура</b></td><td>Docker Compose, nginx, Keycloak 26.4</td><td>Единая точка входа 443, OIDC, внутренняя app-сеть</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>4.2 Контракт Java ↔ Python (v1.0.0, <code>docs/contract.md</code>)</h3>
+  <p>Внутренний API runtime живёт в app-сети, аутентификация — статический <code>X-Service-Token</code>, трассировка — сквозной <code>X-Request-Id</code>. Python доверяет <code>user_id</code>/<code>thread_id</code> от монолита.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Метод</th><th>Путь</th><th>Назначение</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST</code></td><td><code>/internal/chat</code></td><td>Запуск хода агента → SSE-поток (thread_id, budget_tokens, model, skills_sources)</td></tr>
+      <tr><td><code>GET</code></td><td><code>/internal/threads/{id}/history</code></td><td>Рабочее состояние диалога из checkpointer</td></tr>
+      <tr><td><code>DELETE</code></td><td><code>/internal/threads/{id}</code></td><td>Сброс состояния агента + workspace</td></tr>
+      <tr><td><code>GET</code></td><td><code>/internal/threads/{id}/files?path=</code></td><td>Скачивание файла workspace (path traversal невозможен, virtual_mode)</td></tr>
+      <tr><td><code>GET</code></td><td><code>/internal/models</code></td><td>Модели, доступные по ключу (диагностика 401)</td></tr>
+      <tr><td><code>GET</code></td><td><code>/health</code> · <code>/ready</code></td><td>Проверки для оркестратора</td></tr>
+    </tbody>
+  </table></div>
+  <p>Обратный канал — <b>ToolGateway на Java</b>: runtime забирает манифест инструментов (<code>GET /internal/tools/manifest</code>, версия → пересборка графа) и вызывает их (<code>POST /internal/tools/{name}</code>). Java валидирует аргументы по JSON Schema, применяет read-only allowlist и права роли; секреты источников — только в Java.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>SSE-событие</th><th>data</th><th>Кто генерирует</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ev token">token</span></td><td><code>{"text"}</code> — дельта ответа</td><td>runtime → Java → SPA как есть</td></tr>
+      <tr><td><span class="ev tool">tool_call</span> / <span class="ev tool">tool_result</span></td><td>имя, args, call_id; ok + preview ≤ 2 КБ</td><td>runtime; Java публикует ToolCalled в аудит</td></tr>
+      <tr><td><span class="ev artifact">artifact</span></td><td>path, mime, size</td><td>runtime; Java скачивает файл и сохраняет артефакт</td></tr>
+      <tr><td><span class="ev widget">widget</span></td><td>id, type, renderer, payload, anchor (offsets в тексте)</td><td><b>Java ContentRouter</b> (runtime виджеты не шлёт)</td></tr>
+      <tr><td><span class="ev usage">usage</span></td><td>input / output / total / model</td><td>runtime после каждого вызова модели → событие TokensConsumed</td></tr>
+      <tr><td><span class="ev queued">queued</span></td><td>position</td><td>только Java-очередь → SPA</td></tr>
+      <tr><td><span class="ev done">done</span></td><td>thread_id, stop_reason: complete | budget_exceeded</td><td>runtime → Java (финализация истории) → SPA</td></tr>
+      <tr><td><span class="ev error">error</span></td><td>BUDGET_EXCEEDED | OFF_TOPIC | RATE_LIMITED | UPSTREAM | QUOTA_EXCEEDED</td><td>после ошибки стрим закрывается</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>4.3 Типизация контента: Java решает, что рисовать</h3>
+  <p>База — детерминированный гибрид: модель по render-инструкции выдаёт fenced-блоки (<code>```mermaid</code>, <code>```vega-lite</code>, <code>```table+json</code>, <code>```cards+json</code>), Java парсит поток и распознаёт очевидные структуры. Эндпоинт <code>POST /api/dialogs/{id}/structure</code> — детерминированная типизация последнего ответа по требованию.</p>
+  <div class="flow">
+    <span class="f">token-стрим → SPA как есть</span><span class="a">→</span>
+    <span class="f">закрытый fenced-блок</span><span class="a">→</span>
+    <span class="f">парсинг + валидация (allowlist, ≤ 64 КБ)</span><span class="a">→</span>
+    <span class="f">widget с anchor</span><span class="a">→</span>
+    <span class="f">после done — замена якорей рендером</span>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Тип</th><th>Payload</th><th>Рендерер в SPA</th></tr></thead>
+    <tbody>
+      <tr><td><code>markdown</code></td><td>текст</td><td>markdown-рендер</td></tr>
+      <tr><td><code>diagram</code></td><td>Mermaid-исходник</td><td>mermaid.js, <code>securityLevel: strict</code> + починка типовых ошибок синтаксиса (mermaidRepair)</td></tr>
+      <tr><td><code>chart</code></td><td>Vega-Lite spec</td><td>vega-embed, данные только inline</td></tr>
+      <tr><td><code>table</code></td><td><code>{columns[], rows[][]}</code></td><td>таблица</td></tr>
+      <tr><td><code>code</code></td><td><code>{lang, source}</code></td><td>код-блок (сюда же fallback невалидных блоков)</td></tr>
+      <tr><td><code>cards</code></td><td><code>{title, items[]}</code></td><td>карточки (риски, tradeoffs, ADR-резюме)</td></tr>
+      <tr><td><code>artifact</code></td><td>ссылка на файл</td><td>превью + скачивание</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note violet">Виджеты персистятся в <code>meta.widgets</code> сообщения ассистента и восстанавливаются при загрузке истории. Во время генерации намеренно показывается сырой текст — типизированный рендер после завершения хода.</div>
+
+  <h3>4.4 Данные и состояние</h3>
+  <ul class="tight">
+    <li><b>Один Postgres, три зоны:</b> app-схемы модулей (<code>identity</code>, <code>dialog</code>, <code>quota</code>, <code>artifact</code>, <code>audit</code>, <code>harnessx</code> — Flyway <code>V1__module_schemas.sql</code>), схема <code>langgraph</code> (checkpoints + store runtime), отдельная БД <code>keycloak</code>.</li>
+    <li><b>Двойная история осознанна:</b> <code>dialog.messages</code> — продуктовая история (UI, аудит), <code>langgraph.checkpoints</code> — рабочее состояние агента (контекст, суммаризация). Разные владельцы и жизненные циклы.</li>
+    <li><b>Изоляция состоянием, не процессами:</b> один compiled graph на все диалоги; workspace — каталог на диалог, память — namespace на пользователя. Масштабирование runtime горизонтальное без sticky-сессий.</li>
+    <li><b>События</b> пишутся в outbox (Spring Modulith Event Publication Registry) — готовность к выносу модулей в сервисы без переделки.</li>
+  </ul>
+
+  <h3>4.5 Квоты и лимиты (значения по умолчанию)</h3>
+  <div class="grid g4">
+    <div class="card"><b style="font-size:22px">200 000</b><div class="lead" style="font-size:13px">токенов в день на пользователя</div></div>
+    <div class="card"><b style="font-size:22px">3 000 000</b><div class="lead" style="font-size:13px">токенов в месяц</div></div>
+    <div class="card"><b style="font-size:22px">60 000</b><div class="lead" style="font-size:13px">бюджет одного хода (TokenBudgetMiddleware)</div></div>
+    <div class="card"><b style="font-size:22px">1 / 2</b><div class="lead" style="font-size:13px">слот GigaChat / одновременных ходов пользователя</div></div>
+  </div>
+  <p class="lead" style="font-size:13.5px">GigaChatQueue: лок на диалог (строго последовательные ходы), семафор пользователя, семафор потоков модели (<code>GIGACHAT_STREAMS</code>). SSE-таймаут 600 с, heartbeat 15 с, nginx <code>proxy_read_timeout 600s</code> без буферизации.</p>
+
+  <h3>4.6 Безопасность</h3>
+  <div class="grid g3">
+    <div class="card"><b>🔐 Доступ</b><ul class="tight"><li>Keycloak OIDC PKCE, JWT resource server (JWKS)</li><li>Владение диалогом проверяется на каждый запрос (IDOR)</li><li><code>/api/admin/*</code> — только роль admin; rate-limit фильтр</li></ul></div>
+    <div class="card"><b>🧱 Периметр</b><ul class="tight"><li>Наружу только 443 (nginx), <code>/internal/</code> — deny all</li><li>Внутренние вызовы — X-Service-Token</li><li>Секреты только в env/.env (gitignored), не в образах</li></ul></div>
+    <div class="card"><b>📦 Песочница агента</b><ul class="tight"><li>Нет <code>execute</code>: FilesystemBackend, virtual_mode</li><li>Workspace изолирован per-dialog, память per-user</li><li>MCP-инструменты — read-only allowlist, секреты в Java</li></ul></div>
+    <div class="card"><b>🎨 Рендеринг</b><ul class="tight"><li>Никаких сырых HTML/JS от модели</li><li>Mermaid strict, Vega-Lite только inline-данные</li><li>Лимит payload 64 КБ, невалидное → fallback code</li></ul></div>
+    <div class="card"><b>🌐 TLS и CA</b><ul class="tight"><li>TLS 1.2/1.3 на nginx, security-заголовки</li><li>GigaChat — CA-бандл Минцифры</li><li>HTTP → 301 HTTPS</li></ul></div>
+    <div class="card"><b>📝 Аудит</b><ul class="tight"><li>Журнал действий и вызовов инструментов</li><li>Payload виджетов логируются для разбора инцидентов</li><li>Сквозной X-Request-Id</li></ul></div>
+  </div>
+</section>
+
+<!-- ===================== 5. ЗАПУСК ===================== -->
+<section id="launch">
+  <h2><span class="num">5</span>Запуск в контуре корпорации</h2>
+  <p class="lead">Prod-контур — Docker Compose на корпоративной VM (<code>deploy/</code>): наружу только 443, секреты в <code>.env</code>, состояние в Postgres.</p>
+
+  <div class="lstep"><div class="n">0</div><div class="b"><b>Предпосылки</b>
+    <ul class="tight">
+      <li>Linux-VM с Docker Engine + Compose v2; DNS-имя (например <code>chat.company.ru</code>) и корпоративный TLS-сертификат.</li>
+      <li>Корпоративный доступ к GigaChat: после 30.11.2026 API Сбера мигрирует на <b>cloud.ru</b> (фаза 0) — профиль <code>cloudru</code>, endpoint уточняется по договору. Личный ключ физлица (1 поток) — только для разработки.</li>
+      <li>CA-бандл с корнем Минцифры (<code>ca-bundle.pem</code>) для HTTPS к GigaChat.</li>
+    </ul>
+  </div></div>
+
+  <div class="lstep"><div class="n">1</div><div class="b"><b>Секреты: <code>deploy/.env</code></b>
+    <pre><code>cd deploy
+copy .env.example .env   <span class="c">:: Windows; в Linux — cp</span></code></pre>
+    <div class="tbl"><table>
+      <thead><tr><th>Переменная</th><th>Назначение</th></tr></thead>
+      <tbody>
+        <tr><td><code>DB_PASSWORD</code></td><td>Пароль PostgreSQL (общий для backend, runtime, keycloak)</td></tr>
+        <tr><td><code>SERVICE_TOKEN</code></td><td>Статический токен внутренней связи Java ↔ runtime (одинаковый в обоих)</td></tr>
+        <tr><td><code>KEYCLOAK_ADMIN_PASSWORD</code></td><td>Bootstrap-администратор Keycloak</td></tr>
+        <tr><td><code>GIGACHAT_CREDENTIALS</code></td><td>Ключ GigaChat (корпоративный — prod)</td></tr>
+        <tr><td><code>GIGACHAT_STREAMS</code></td><td>Слоты модели (по ключу; личный ключ = 1)</td></tr>
+        <tr><td><code>GIGACHAT_PROFILE</code></td><td><code>sber</code> | <code>cloudru</code> (фаза 0)</td></tr>
+        <tr><td><code>CORS_ORIGINS</code></td><td>Например <code>https://chat.company.ru</code></td></tr>
+      </tbody>
+    </table></div>
+  </div></div>
+
+  <div class="lstep"><div class="n">2</div><div class="b"><b>Сертификаты в volume <code>certs</code></b>
+    <p>Положить <code>tls.crt</code>, <code>tls.key</code> (nginx) и <code>ca-bundle.pem</code> (GigaChat):</p>
+    <pre><code>docker volume create metachat_certs
+docker run --rm -v metachat_certs:/certs -v /path/to/certs:/src:ro alpine \
+  sh -c "cp /src/tls.crt /src/tls.key /src/ca-bundle.pem /certs/"</code></pre>
+  </div></div>
+
+  <div class="lstep"><div class="n">3</div><div class="b"><b>OIDC-настройки SPA (вшиваются при сборке образа)</b>
+    <p>Создать <code>frontend/.env.production</code> — Vite подхватит его в <code>Dockerfile.frontend</code>:</p>
+    <pre><code>VITE_OIDC_ISSUER=https://chat.company.ru/auth/realms/metachat
+VITE_OIDC_CLIENT_ID=metachat-spa</code></pre>
+    <p class="lead" style="font-size:13.5px">Без <code>VITE_OIDC_ISSUER</code> SPA работает в dev-режиме с mock-кнопками входа.</p>
+  </div></div>
+
+  <div class="lstep"><div class="n">4</div><div class="b"><b>Профиль cloud.ru (фаза 0, при необходимости)</b>
+    <p><code>GIGACHAT_PROFILE=cloudru</code> в <code>.env</code>; endpoint и маппинг моделей задаются вложенными env runtime (разделитель <code>__</code>):</p>
+    <pre><code>GIGACHAT__CLOUDRU__BASE_URL=https://&lt;endpoint по договору&gt;/api/v1
+GIGACHAT__CLOUDRU__AUTH_URL=https://&lt;auth endpoint&gt;/api/v2/oauth
+GIGACHAT__CLOUDRU__SCOPE=GIGACHAT_API_CORP</code></pre>
+  </div></div>
+
+  <div class="lstep"><div class="n">5</div><div class="b"><b>Поднять контур</b>
+    <pre><code>cd deploy
+docker compose up -d --build</code></pre>
+    <p>При старте автоматически: Postgres создаёт БД <code>keycloak</code> и схему <code>langgraph</code> (<code>01-init.sql</code>); backend применяет Flyway-миграции модульных схем; Keycloak импортирует realm <code>metachat</code> (клиент <code>metachat-spa</code> с PKCE, роли <code>architect</code>/<code>admin</code>).</p>
+  </div></div>
+
+  <div class="lstep"><div class="n">6</div><div class="b"><b>Keycloak после запуска</b>
+    <ul class="tight">
+      <li>Сменить временные пароли тестовых пользователей <code>architect1</code> / <code>admin1</code> (или удалить их) и завести корпоративные учётки с ролями.</li>
+      <li>В клиенте <code>metachat-spa</code> заменить redirectUris на <code>https://chat.company.ru/*</code> (в realm-файле — localhost-значения для dev).</li>
+      <li>Keycloak в compose запущен в <code>start-dev</code> — для боевого контура перевести на прод-режим с hostname и TLS по требованиям ИБ.</li>
+    </ul>
+  </div></div>
+
+  <div class="lstep"><div class="n">7</div><div class="b"><b>Проверка и масштабирование</b>
+    <pre><code><span class="c"># снаружи</span>
+curl -k https://chat.company.ru/            <span class="c"># SPA</span>
+curl -k https://chat.company.ru/auth/realms/metachat/.well-known/openid-configuration
+
+<span class="c"># изнутри app-сети (runtime имеет python)</span>
+docker compose exec agent-runtime python -c "import urllib.request as u; print(u.urlopen('http://localhost:8000/health').read())"
+docker compose exec agent-runtime python -c "import urllib.request as u; print(u.urlopen('http://backend:8080/actuator/health').read())"
+
+<span class="c"># масштабирование runtime: состояние в Postgres, sticky не нужен</span>
+docker compose up -d --scale agent-runtime=2</code></pre>
+  </div></div>
+
+  <div class="note">Честный статус: прод-контур (Compose/Keycloak/Postgres) написан по постановке §15, но на машине разработки локально не поднимался (нет Docker). Проверены dev-контур и живой E2E SPA → Java → runtime → GigaChat-2-Max. Группа <code>docker</code> исключена локально (<code>excludedGroups</code> в pom), но Testcontainers-тесты ещё не написаны — запланированы для CI с Docker.</div>
+
+  <details>
+    <summary>Dev-контур без Docker (локальная демонстрация)</summary>
+    <p>Java: H2 в PostgreSQL-режиме + mock-auth; Python: SQLite + mock-модель при отсутствии ключа. Нужны JDK 21, Python 3.12+ с uv, Node.</p>
+    <pre><code><span class="c">:: 1. agent-runtime (порт 8000)</span>
+cd agent-runtime
+copy .env.example .env      <span class="c">:: для живой модели: GIGACHAT_CREDENTIALS и MOCK_MODEL=0</span>
+python -m uv sync
+python -m uv run uvicorn app.main:app --port 8000
+
+<span class="c">:: 2. backend (порт 8080)</span>
+cd backend
+mvn spring-boot:run
+<span class="c">:: локальный Maven без системной установки: ..\tools\apache-maven-3.9.16\bin\mvn.cmd</span>
+
+<span class="c">:: 3. frontend (порт 5173, прокси /api → 8080)</span>
+cd frontend
+npm install
+npm run dev</code></pre>
+    <p>Вход: «Войти как архитектор» / «Войти как админ». Swagger UI: <code>http://localhost:8080/swagger-ui.html</code>.</p>
+    <pre><code><span class="c">:: проверка</span>
+cd agent-runtime &amp;&amp; python -m uv run pytest -q   <span class="c">:: 17 тестов</span>
+cd backend &amp;&amp; mvn test                            <span class="c">:: 11 тестов, Modulith verify()</span>
+cd frontend &amp;&amp; npm run build                      <span class="c">:: tsc + vite</span></code></pre>
+  </details>
+</section>
+
+<!-- ===================== 6. КОМПОНЕНТЫ ===================== -->
+<section id="components">
+  <h2><span class="num">6</span>Компоненты решения</h2>
+  <p class="lead">Mono-repo: один релизный цикл, границы модулей проверются в CI. Состав — по фактическим файлам реализации.</p>
+  <div class="grid g2">
+    <div class="card comp">
+      <h3><span class="dot" style="background:var(--java)"></span>backend — Java-монолит</h3>
+      <div class="path">backend/ · Java 21 · Spring Boot 4.2 · Modulith 2.2 · Maven · com.metachat</div>
+      <ul>
+        <li><b>identity</b> — Users, SecurityConfig (JWT/mock), DevAuthFilter, ServiceTokenFilter, RateLimitFilter</li>
+        <li><b>dialog</b> — Dialogs/Messages, история, владение, события MessageAppended / DialogCompleted / DialogDeleted</li>
+        <li><b>agentgateway</b> — AgentRunService (оркестрация хода), GigaChatQueue, RuntimeClient (SSE), событие ToolCalled</li>
+        <li><b>quota</b> — TokenBudgets, QuotaService (потребитель TokensConsumed), лимиты</li>
+        <li><b>artifact</b> — Artifacts, скачивание из workspace, mime-контроль, событие ArtifactCreated</li>
+        <li><b>audit</b> — AuditTrail, журнал (потребитель событий)</li>
+        <li><b>harnessx</b> — ContentRouter, TopicClassifier + GigaChatClient (Lite), McpHost/McpRegistry, ToolGateway, SkillRegistry</li>
+        <li><b>shared</b> — UserId, DialogId, MetachatProperties; <b>web</b> — 6 REST-контроллеров + обработка ошибок</li>
+        <li>Flyway <code>V1__module_schemas.sql</code>, профили <code>application.yml</code> (dev) / <code>application-prod.yml</code></li>
+      </ul>
+    </div>
+    <div class="card comp">
+      <h3><span class="dot" style="background:var(--py)"></span>agent-runtime — исполнитель агента</h3>
+      <div class="path">agent-runtime/ · Python 3.12+ · FastAPI · deepagents 0.6.10 + deepagents-gigachat 0.0.4 · uv</div>
+      <ul>
+        <li><b>main.py</b> — SSE <code>/internal/chat</code>, threads/history/files, models, health/ready, service-token</li>
+        <li><b>agent.py</b> — один compiled graph, render-инструкции, RunModelMiddleware (модель на ход), пересборка по версии манифеста</li>
+        <li><b>budget.py</b> — TokenBudgetMiddleware (жёсткий потолок хода)</li>
+        <li><b>storage.py</b> — checkpointer/store: SQLite (dev) / Postgres (prod)</li>
+        <li><b>workspace.py</b> — FilesystemBackend, virtual_mode, каталог на диалог</li>
+        <li><b>tools_proxy.py</b> — ToolProxy: манифест и вызовы через Java ToolGateway</li>
+        <li><b>endpoints.py</b> — адаптер Сбер / cloud.ru; <b>mock_model.py</b> — fake-модель для тестов</li>
+        <li><b>contract.py / sse.py / config.py / observability.py</b> — DTO контракта, SSE-транспорт, настройки, логи</li>
+        <li>Скрипты: <code>smoke_live.py</code>, <code>e2e_full.py</code>; тесты pytest (17)</li>
+      </ul>
+    </div>
+    <div class="card comp">
+      <h3><span class="dot" style="background:var(--fe)"></span>frontend — SPA</h3>
+      <div class="path">frontend/ · React 19 · Vite 7 · TypeScript</div>
+      <ul>
+        <li><b>App.tsx</b> — вход (OIDC/dev), шапка, переключение Чат/Админ по роли</li>
+        <li><b>ChatPage.tsx</b> — диалоги, стриминг, очередь, чипы инструментов, счётчик токенов, артефакты</li>
+        <li><b>Widget.tsx</b> — рендереры 7 типов виджетов; <b>mermaidRepair.ts</b> — починка типового синтаксиса Mermaid</li>
+        <li><b>AdminPage.tsx</b> — MCP-реестр, скиллы, квоты, аудит</li>
+        <li><b>api.ts / auth.ts / types.ts</b> — клиент API + SSE, OIDC PKCE (oidc-client-ts), типы контракта</li>
+      </ul>
+    </div>
+    <div class="card comp">
+      <h3><span class="dot" style="background:var(--data)"></span>deploy + docs + tools</h3>
+      <div class="path">deploy/ · docs/ · tools/</div>
+      <ul>
+        <li><b>docker-compose.yml</b> — 5 сервисов (nginx, backend, agent-runtime, keycloak, postgres), сети edge/app, 4 volume</li>
+        <li><b>Dockerfile.backend / .runtime / .frontend</b> — образы трёх компонентов</li>
+        <li><b>nginx/nginx.conf</b> — TLS, security-заголовки, SSE без буферизации, <code>/internal/</code> deny</li>
+        <li><b>keycloak/realm-metachat.json</b> — realm, клиент metachat-spa (PKCE), роли, тестовые пользователи</li>
+        <li><b>postgres/01-init.sql</b> — БД keycloak + схема langgraph</li>
+        <li><b>docs/contract.md</b> v1.0.0 + JSON-схемы событий в <code>docs/schemas/</code></li>
+        <li><b>tools/apache-maven-3.9.16</b> — локальный тулчейн автора (в git не входит, <code>.gitignore</code>); на чистой машине установите Maven 3.9+ или распакуйте в <code>tools/</code></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap" style="padding:0">
+  <b>Статус проверки (30.11.2026):</b> backend — mvn test 11/11 (Modulith verify(), ContentRouter, IDOR, сквозной сценарий со stub-runtime); agent-runtime — pytest 17/17 (SSE-контракт, бюджет, изоляция workspace, файлы, история); frontend — npm run build зелёный; живой E2E на GigaChat-2-Max: стриминг, виджеты, квоты, история. Документ подготовлен по фактической реализации MVP; постановка — ARCHITECTURE.md v1.4.
+</div></footer>
+
+</div>
+
+<div id="zoomOverlay" title="Клик или Esc — закрыть"></div>
+
+<script>
+  (function(){
+    var ov = document.getElementById('zoomOverlay');
+    document.querySelectorAll('.figure').forEach(function(f){
+      f.addEventListener('click', function(){
+        var svg = f.querySelector('svg');
+        if(!svg) return;
+        ov.innerHTML = '';
+        ov.appendChild(svg.cloneNode(true));
+        ov.classList.add('open');
+      });
+    });
+    ov.addEventListener('click', function(){ ov.classList.remove('open'); ov.innerHTML=''; });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ ov.classList.remove('open'); ov.innerHTML=''; }
+    });
+  })();
+</script>

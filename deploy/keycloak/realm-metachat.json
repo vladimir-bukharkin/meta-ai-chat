@@ -1,0 +1,48 @@
+{
+  "realm": "metachat",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "architect", "description": "Диалоги и инструменты" },
+      { "name": "admin", "description": "Квоты, MCP-реестр, аудит, модели" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "metachat-spa",
+      "name": "MetaChat SPA",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": ["https://localhost/*", "http://localhost:5173/*"],
+      "webOrigins": ["https://localhost", "http://localhost:5173"],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic", "email"]
+    }
+  ],
+  "users": [
+    {
+      "username": "architect1",
+      "enabled": true,
+      "email": "architect1@company.ru",
+      "firstName": "Архитектор",
+      "lastName": "Тестовый",
+      "credentials": [{ "type": "password", "value": "architect1", "temporary": true }],
+      "realmRoles": ["architect"]
+    },
+    {
+      "username": "admin1",
+      "enabled": true,
+      "email": "admin1@company.ru",
+      "firstName": "Админ",
+      "lastName": "Тестовый",
+      "credentials": [{ "type": "password", "value": "admin1", "temporary": true }],
+      "realmRoles": ["admin", "architect"]
+    }
+  ]
+}

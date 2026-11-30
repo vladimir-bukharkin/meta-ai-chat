@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metachat.local/schemas/chat-request.json",
+  "title": "InternalChatRequest",
+  "type": "object",
+  "required": ["thread_id", "user_id", "message", "request_id"],
+  "additionalProperties": false,
+  "properties": {
+    "thread_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "user_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "message": { "type": "string", "minLength": 1, "maxLength": 32000 },
+    "budget_tokens": { "type": "integer", "minimum": 1, "maximum": 1000000, "default": 60000 },
+    "model": { "type": "string", "default": "GigaChat-2-Max" },
+    "mcp_servers": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "task_type": { "type": "string", "default": "general" },
+    "skills_sources": { "type": "array", "items": { "type": "string" }, "default": [] }
+  }
+}

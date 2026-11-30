@@ -1,0 +1,27 @@
+# Прод-профиль (§15): Postgres, Keycloak, внутренний runtime, классификатор включён.
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:metachat}
+    username: ${DB_USER:metachat}
+    password: ${DB_PASSWORD}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://keycloak:8081/realms/metachat}
+
+metachat:
+  security:
+    mode: keycloak
+  # Без дефолта: prod обязан задать SECRET (как DB_PASSWORD), иначе старт падает.
+  # Известный репозиторию dev-service-token не должен аутентифицировать /internal/** в проде.
+  service-token: ${SERVICE_TOKEN}
+  runtime:
+    base-url: ${RUNTIME_BASE_URL:http://agent-runtime:8000}
+    workspaces-dir: /data/workspaces
+  gigachat:
+    classifier-enabled: true
+  artifacts:
+    dir: /data/artifacts
+  cors:
+    allowed-origins: ${CORS_ORIGINS:https://chat.company.ru}

@@ -221,3 +221,33 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- meta-ai-chat mono-repo ---
+# Node / frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Java / Maven (target/ уже выше)
+backend/.flattened-pom.xml
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Локальные данные dev-контура runtime (workspaces, sqlite, логи)
+agent-runtime/data/
+backend/data/
+deploy/.env
+deploy/secrets/
+*.sqlite3
+*.sqlite3-journal
+
+# Сессионные артефакты Qwen Code (ревью, workflows, tmp)
+.qwen/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Локальный тулчейн (Maven zip, без системной установки)
+tools/

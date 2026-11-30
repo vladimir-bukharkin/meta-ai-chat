@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: metachat
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:h2:mem:metachat;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+metachat:
+  security:
+    mode: mock            # mock (dev без Keycloak) | keycloak (prod)
+  service-token: ${SERVICE_TOKEN:dev-service-token}
+  runtime:
+    base-url: ${RUNTIME_BASE_URL:http://localhost:8000}
+    workspaces-dir: ${RUNTIME_WORKSPACES_DIR:../agent-runtime/data/workspaces}
+  gigachat:
+    streams: ${GIGACHAT_STREAMS:1}
+    classifier-enabled: false
+    classifier-model: GigaChat-2-Lite
+    base-url: https://gigachat.devices.sberbank.ru/api/v1
+    auth-url: https://ngw.devices.sberbank.ru:9443/api/v2/oauth
+    scope: GIGACHAT_API_PERS
+    credentials-env: GIGACHAT_CREDENTIALS
+  quota:
+    default-daily-tokens: 200000
+    default-monthly-tokens: 3000000
+    default-max-concurrent: 2
+    per-run-budget: 60000
+  artifacts:
+    dir: ${ARTIFACTS_DIR:data/artifacts}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
